@@ -40,7 +40,7 @@ if (form && status) {
 }
 
 
-// === Scroll Progress, Video Reel Toggle & Staggered Reveal ===
+// === Scroll Progress, Video Reel Toggle & GSAP ScrollTrigger Choreography ===
 (() => {
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -73,26 +73,124 @@ if (form && status) {
     });
   }
 
-  // Staggered intersection reveal
-  if (!prefersReduced) {
-    const targets = document.querySelectorAll(
-      ".card, .disc-card, .method-card, .tier, .tier-card, .price-card, .quote, .quote-card, .phase, .brief, .case, .metric, .box, .trade-card, .model-card, .coach, .coach-card"
-    );
-    targets.forEach((el, idx) => {
-      el.classList.add("anim-reveal", "is-hidden");
-      el.style.transitionDelay = `${(idx % 4) * 70}ms`;
-    });
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove("is-hidden");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    targets.forEach((el) => io.observe(el));
+  // GSAP 3 + ScrollTrigger choreography gated by prefers-reduced-motion
+  if (typeof window.gsap === "undefined" || typeof window.ScrollTrigger === "undefined") {
+    return;
   }
+
+  const { gsap, ScrollTrigger } = window;
+  gsap.registerPlugin(ScrollTrigger);
+
+  const mm = gsap.matchMedia();
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    // Editorial hero entrance
+    const heroTargets = document.querySelectorAll(
+      ".hero .eyebrow, .hero .pill, .hero h1, .hero .hero-lead, .hero .hero-actions, .hero .hero-cta, .hero .hero-meta"
+    );
+    if (heroTargets.length) {
+      gsap.from(heroTargets, {
+        y: 18,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+    }
+
+    // Subtle hero media parallax
+    const heroMedia = document.querySelector(".hero-bg, .hero-media img, .hero-visual img");
+    if (heroMedia) {
+      gsap.to(heroMedia, {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }
+
+    // Showcase reel subtle float
+    const reelFrame = document.querySelector(".reel-frame");
+    if (reelFrame) {
+      gsap.from(reelFrame, {
+        y: 20,
+        opacity: 0,
+        duration: 0.75,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: reelFrame,
+          start: "top 88%",
+          once: true,
+        },
+      });
+    }
+
+    // Section headings
+    gsap.utils.toArray("section h2, .section-head h2, .sec-head h2").forEach((heading) => {
+      if (heading.closest(".hero")) return;
+      gsap.from(heading, {
+        y: 16,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: heading,
+          start: "top 88%",
+          once: true,
+        },
+      });
+    });
+
+    // Staggered card & grid reveals via ScrollTrigger.batch
+    const cardSelector =
+      ".card, .disc-card, .method-card, .tier, .tier-card, .price-card, .quote, .quote-card, .phase, .brief, .case, .metric, .box, .trade-card, .model-card, .coach, .coach-card, .faq-item";
+    const cards = gsap.utils.toArray(cardSelector);
+    if (cards.length) {
+      gsap.set(cards, { y: 20, opacity: 0 });
+      ScrollTrigger.batch(cards, {
+        start: "top 88%",
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          });
+        },
+      });
+    }
+
+    // Metric count-up for numeric KPIs
+    gsap.utils.toArray(".metric strong, .stat strong, .kpi strong, .stat-num").forEach((el) => {
+      const raw = el.textContent.trim();
+      const match = raw.match(/^([^0-9.-]*)([0-9]+(?:\.[0-9]+)?)(.*)$/);
+      if (!match) return;
+      const [, prefix, numStr, suffix] = match;
+      const target = parseFloat(numStr);
+      const decimals = numStr.includes(".") ? numStr.split(".")[1].length : 0;
+      const counter = { val: 0 };
+      gsap.to(counter, {
+        val: target,
+        duration: 1.15,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 90%",
+          once: true,
+        },
+        onUpdate: () => {
+          el.textContent = `${prefix}${counter.val.toFixed(decimals)}${suffix}`;
+        },
+      });
+    });
+  });
 })();

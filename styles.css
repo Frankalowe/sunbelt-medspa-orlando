@@ -108,9 +108,9 @@ details p { color: #47554d; margin-block: 0.75rem 0; }
   position: fixed;
   inset-block-start: 0;
   inset-inline: 0;
-  block-size: 3px;
+  block-size: 2px;
   z-index: 999;
-  background: linear-gradient(90deg, #38bdf8, #a78bfa, #f43f5e);
+  background: #eef384;
   transform-origin: left center;
   transform: scaleX(var(--scroll-progress, 0));
   pointer-events: none;
@@ -182,25 +182,18 @@ details p { color: #47554d; margin-block: 0.75rem 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .anim-reveal {
-    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .anim-reveal.is-hidden {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  .card, .disc-card, .coach-card, .brief, .case, .tier, .tier-card, .price-card, .model-card {
-    transition: transform 0.28s ease, box-shadow 0.28s ease;
+    .card, .disc-card, .coach-card, .brief, .case, .tier, .tier-card, .price-card, .model-card {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
   }
   .card:hover, .disc-card:hover, .coach-card:hover, .brief:hover, .case:hover, .tier:hover, .tier-card:hover, .price-card:hover, .model-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
   }
   .card img, .disc-card img, .coach-card img, .brief img, .case img {
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .card:hover img, .disc-card:hover img, .coach-card:hover img, .brief:hover img, .case:hover img {
-    transform: scale(1.04);
+    transform: scale(1.025);
   }
 }
 
