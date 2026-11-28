@@ -197,10 +197,50 @@ details p { color: #47554d; margin-block: 0.75rem 0; }
   }
 }
 
-
 /* === Mobile-First Responsive Hardening === */
 html, body {
   overflow-x: clip;
+  max-inline-size: 100%;
+}
+
+*, *::before, *::after {
+  min-inline-size: 0;
+}
+
+@media (max-width: 859px) {
+  .site-header .menu-button,
+  .site-header.is-wide .menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .site-header .site-menu,
+  .site-header.is-wide .site-menu {
+    position: fixed;
+    inset: auto;
+    inset-block-start: 4.5rem;
+    inset-inline-end: 0.875rem;
+    inline-size: min(88dvw, 22rem);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border-radius: 14px;
+    z-index: 60;
+  }
+
+  .site-header .site-menu:not(:popover-open),
+  .site-header.is-wide .site-menu:not(:popover-open) {
+    display: none;
+  }
+
+  .site-header .site-menu:popover-open,
+  .site-header.is-wide .site-menu:popover-open {
+    display: grid;
+  }
 }
 
 @media (max-width: 640px) {
@@ -209,9 +249,51 @@ html, body {
     inline-size: min(100% - 1.75rem, 1200px);
   }
 
+  .header-inner {
+    gap: 0.65rem;
+  }
+
+  .site-nav {
+    flex-shrink: 0;
+  }
+
+  .site-logo {
+    min-inline-size: 0;
+    flex-shrink: 1;
+    font-size: clamp(0.95rem, 4.2vw, 1.15rem);
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .nav-cta {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   .hero {
     min-block-size: auto;
-    padding-block: 3rem 2.75rem;
+    padding-block: 2.75rem 2.5rem;
+  }
+
+  h1 {
+    font-size: clamp(1.95rem, 8vw, 2.7rem);
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
+  }
+
+  h2 {
+    font-size: clamp(1.55rem, 6.2vw, 2.1rem);
+    overflow-wrap: break-word;
+  }
+
+  .hero-social-proof,
+  .hero-pill,
+  .pill {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
   }
 
   .hero-actions,
@@ -232,8 +314,16 @@ html, body {
   .hero-metrics,
   .studio-stats,
   .story-metrics,
-  .stat-panel {
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  .stat-panel,
+  .metrics,
+  .hero-bento,
+  .hero-specs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  }
+
+  .coach-gallery,
+  .footer-grid {
+    grid-template-columns: 1fr;
   }
 
   .audit-intro {
@@ -253,10 +343,5 @@ html, body {
 
   .reel-toggle {
     inline-size: 100%;
-  }
-
-  .site-menu {
-    inline-size: min(88dvw, 22rem);
-    inset-inline-end: 0.875rem;
   }
 }
